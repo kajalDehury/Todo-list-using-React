@@ -1,41 +1,88 @@
-import {useState} from "react";
+import { useState } from "react";
+import { v4 as uuidv4 } from "uuid";
 
+export default function TodoList() {
+  let [todos, setTodos] = useState([
+    { task: "sample-task", id: uuidv4(), isDone: false }
+  ]);
+  let [newTodo, setNewTodo] = useState("");
 
-export default function TodoList(){
-  let [todos , setTodos] = useState([]);
-  let [newTodo , setNewTodo] = useState("");
-
-  let addNewTask = () =>{
-    // console.log("we have to add new task in todo");
-    setTodos([...todos, newTodo]);
+  // Add a new task
+  let addNewTask = () => {
+    if (!newTodo.trim()) return; // prevent empty
+    setTodos((prevTodos) => [
+      ...prevTodos,
+      { task: newTodo, id: uuidv4(), isDone: false }
+    ]);
     setNewTodo("");
-  } 
+  };
 
-  let updateTodoValue =(event) =>{
-       //console.log(event.target.value);
-       setNewTodo(event.target.value);
-  }
-  return(
+  // Update text input value
+  let updateTodoValue = (event) => {
+    setNewTodo(event.target.value);
+  };
+
+  // Delete a task
+  let deleteTodo = (id) => {
+    setTodos((prevTodos) => prevTodos.filter((todo) => todo.id !== id));
+  };
+
+  // Mark ALL tasks done (uppercase + strike-through)
+  let markAllDone = () => {
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) => ({
+        ...todo,
+        task: todo.task.toUpperCase(),
+        isDone: true
+      }))
+    );
+  };
+
+  // Mark ONE task done
+  let markAsDone = (id) => {
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
+        todo.id === id
+          ? { ...todo, isDone: true, task: todo.task.toUpperCase() }
+          : todo
+      )
+    );
+  };
+
+  return (
     <div>
-     
-      <input placeholder="add the task" value = {newTodo} onChange ={updateTodoValue}></input>
-      <button onClick={addNewTask}>Add</button>
-      <br></br><br></br>
-      <hr>
-      </hr>
-      <br></br>
-       <h4>Todo List</h4>
-       <ul>
-        {
-          // todos.map((todo) =>{
-          //   return <li>{todo}</li>
-          // })
+      <h2>Todo List</h2>
 
-          todos.map((todo) =>(
-            <li>{todo}</li>
-          ))
-        }
-       </ul>
+      <input
+        placeholder="Add a task"
+        value={newTodo}
+        onChange={updateTodoValue}
+      />
+      <button onClick={addNewTask}>Add</button>
+
+      <br />
+      <br />
+      <hr />
+      <br />
+
+      <ul>
+        {todos.map((todo) => (
+          <li key={todo.id}>
+            <span
+              style={
+                todo.isDone ? { textDecorationLine: "line-through" } : {}
+              }
+            >
+              {todo.task}
+            </span>
+            &nbsp;&nbsp;&nbsp;
+            <button onClick={() => deleteTodo(todo.id)}>Delete</button>
+            <button onClick={() => markAsDone(todo.id)}>Mark As Done</button>
+          </li>
+        ))}
+      </ul>
+
+      <button onClick={markAllDone}>Mark All Done</button>
     </div>
-  )
+  );
 }
